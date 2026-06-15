@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Welbewust Psycholoog — Automation roadmap (22 workflows)</title>
+<style>
+  :root{
+    --paper:#f4f1ea; --panel:#ffffff; --ink:#211f1a; --muted:#6e6a62; --faint:#9a958b;
+    --line:#e2ddd2; --line-strong:#cfc9ba; --clay:#cc785c; --clay-deep:#a8543b;
+    --finance:#1d7a5f; --finance-bg:#e4f3ee;
+    --intake:#2f6cb0;  --intake-bg:#e8f1fb;
+    --email:#6b5bb5;   --email-bg:#eeeafa;
+    --records:#b07514; --records-bg:#f9efdc;
+    --ops:#4759a8;     --ops-bg:#e9ecfa;
+    --knowledge:#c0613f; --knowledge-bg:#f8ebe4;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55;
+       -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .deck{scroll-snap-type:y mandatory;overflow-y:scroll;height:100vh}
+  .slide{scroll-snap-align:start;min-height:100vh;width:100%;display:flex;flex-direction:column;
+         justify-content:center;padding:5.5vh 7vw;position:relative;border-bottom:1px solid var(--line)}
+  .slide.center{align-items:center;text-align:center}
+  .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);font-weight:500;margin-bottom:18px}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5.4vw,68px);line-height:1.04;letter-spacing:-.01em}
+  h2{font-family:var(--serif);font-weight:500;font-size:clamp(27px,3.6vw,46px);line-height:1.08;letter-spacing:-.01em}
+  h3{font-weight:500;font-size:clamp(17px,1.5vw,21px)}
+  .lead{font-size:clamp(16px,1.5vw,20px);color:var(--muted);max-width:62ch;margin-top:18px;line-height:1.65}
+  .sec-head{margin-bottom:30px}
+  .sec-head .lead{margin-top:14px}
+  p{font-size:clamp(14px,1.05vw,16px)}
+
+  .pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;
+        padding:5px 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel);color:var(--muted)}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--clay)}
+
+  .metrics{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px;width:100%}
+  .metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .metric .v{font-family:var(--serif);font-size:clamp(28px,3.2vw,42px);font-weight:500;line-height:1;color:var(--ink)}
+  .metric .v small{font-size:.5em;color:var(--muted);font-family:var(--sans);font-weight:500}
+  .metric .l{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.4}
+  .metric.accent{background:#fbf2ee;border-color:#eccfc2}
+  .metric.accent .v{color:var(--clay-deep)}
+
+  .grid2{display:grid;gap:26px;grid-template-columns:1fr 1fr;align-items:start}
+  .grid3{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+  @media(max-width:880px){.grid2,.grid3{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .card h3{margin-bottom:8px}
+  .card p{color:var(--muted)}
+  .card.bl{border-left:4px solid var(--clay);border-radius:0 14px 14px 0}
+
+  ul.clean{list-style:none;display:flex;flex-direction:column;gap:12px}
+  ul.clean li{position:relative;padding-left:28px;font-size:clamp(14px,1.05vw,16px);color:var(--ink)}
+  ul.clean li::before{content:"";position:absolute;left:4px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--clay)}
+  ul.clean li b{font-weight:500}
+  ul.clean li span{color:var(--muted)}
+
+  .road{display:grid;gap:13px;grid-template-columns:repeat(6,1fr);width:100%}
+  @media(max-width:1100px){.road{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:680px){.road{grid-template-columns:repeat(2,1fr)}}
+  .col h4{font-size:12px;letter-spacing:.04em;text-transform:uppercase;font-weight:500;margin-bottom:10px;
+          padding-bottom:8px;border-bottom:2px solid currentColor}
+  .wf{border-radius:11px;padding:10px 11px;margin-bottom:9px;border:1px solid var(--line);cursor:pointer;
+      transition:transform .12s ease, box-shadow .12s ease}
+  .wf:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(33,31,26,.10)}
+  .wf .id{font-size:11px;font-weight:500;opacity:.85;letter-spacing:.03em}
+  .wf .nm{font-size:12.5px;font-weight:500;line-height:1.28;margin-top:2px;color:var(--ink)}
+  .wf .fq{font-size:10.5px;color:var(--muted);margin-top:5px}
+  .wf.cut{opacity:.55;border-style:dashed}
+
+  .bars{display:flex;flex-direction:column;gap:13px;width:100%}
+  .bar-row{display:grid;grid-template-columns:190px 1fr 92px;align-items:center;gap:14px;cursor:pointer;border-radius:8px;padding:2px 4px}
+  .bar-row:hover{background:#efe9dd}
+  @media(max-width:680px){.bar-row{grid-template-columns:120px 1fr 78px}}
+  .bar-row .lab{font-size:13.5px;color:var(--ink)}
+  .bar-row .lab small{color:var(--muted);display:block;font-size:11px}
+  .track{background:#eee8db;border-radius:7px;height:18px;overflow:hidden}
+  .fill{height:100%;border-radius:7px}
+  .bar-row .val{font-size:13px;font-weight:500;text-align:right;color:var(--muted)}
+
+  .conf{display:inline-block;font-size:10px;font-weight:500;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  .conf.med{background:#eef3ec;color:#3a6b53}
+  .conf.low{background:#f6efe0;color:#8a6516}
+  .conf.high{background:#e6f1fb;color:#27598f}
+
+  table.det{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.det td,table.det th{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.det th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:500}
+  table.det td.r,table.det th.r{text-align:right;white-space:nowrap}
+  table.det .wid{color:var(--muted)}
+  table.det tr.row{cursor:pointer}
+  table.det tr.row:hover{background:#faf7f0}
+  table.det tr:last-child td{border-bottom:none}
+
+  .note{background:#fbf2ee;border:1px solid #eccfc2;border-radius:12px;padding:14px 18px;color:#7a4733;font-size:13.5px;line-height:1.55}
+  .note b{font-weight:500}
+
+  .status-band{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);width:100%}
+  @media(max-width:980px){.status-band{grid-template-columns:1fr 1fr}}
+  .sb{border-radius:14px;padding:18px 18px;border:1px solid var(--line);background:var(--panel)}
+  .sb .h{font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .sb .big{font-family:var(--serif);font-size:34px;font-weight:500;line-height:1}
+  .sb .ids{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .sb .h .d{width:9px;height:9px;border-radius:50%}
+
+  .footer{position:absolute;left:7vw;bottom:3.4vh;font-size:12px;color:var(--faint)}
+  .counter{position:fixed;right:18px;bottom:14px;font-size:12px;color:var(--faint);background:rgba(244,241,234,.85);
+           padding:4px 10px;border-radius:999px;border:1px solid var(--line);z-index:30}
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--clay);width:0;z-index:31;transition:width .2s}
+  .hint{position:fixed;right:18px;top:14px;font-size:11.5px;color:var(--faint);z-index:30}
+  .tools{position:fixed;left:18px;top:12px;z-index:30;display:flex;gap:8px}
+  .tbtn{font-size:11.5px;font-weight:500;color:var(--muted);background:rgba(255,255,255,.9);border:1px solid var(--line-strong);
+        padding:5px 11px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .tbtn:hover{color:var(--clay-deep);border-color:#eccfc2}
+
+  .clickhint{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--faint);margin-top:14px}
+  .clickhint::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--clay)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(33,31,26,.46);z-index:50;display:none;align-items:center;justify-content:center;padding:5vh 4vw}
+  .overlay.open{display:flex}
+  .modal{background:var(--panel);border-radius:18px;max-width:660px;width:100%;max-height:88vh;overflow-y:auto;
+         box-shadow:0 24px 60px rgba(33,31,26,.3);position:relative}
+  .modal .mhead{padding:24px 28px 18px;border-bottom:1px solid var(--line)}
+  .modal .mtag{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .tag{font-size:11px;font-weight:500;padding:3px 10px;border-radius:999px}
+  .modal h3.mtitle{font-family:var(--serif);font-size:26px;font-weight:500;line-height:1.12}
+  .modal .mhl{font-size:14px;color:var(--clay-deep);font-style:italic;margin-top:10px;line-height:1.5}
+  .modal .mbody{padding:8px 28px 4px}
+  .msec{padding:16px 0;border-bottom:1px solid var(--line)}
+  .msec .lab{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:500;margin-bottom:6px}
+  .msec p{font-size:14.5px;color:var(--ink);line-height:1.6}
+  .mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:18px 28px 26px}
+  .mstat{background:var(--paper);border-radius:10px;padding:12px 14px}
+  .mstat .v{font-family:var(--serif);font-size:22px;font-weight:500;line-height:1}
+  .mstat .l{font-size:11px;color:var(--muted);margin-top:6px}
+  .mclose{position:absolute;top:16px;right:18px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
+          background:var(--panel);cursor:pointer;font-size:18px;color:var(--muted);line-height:1}
+  .mclose:hover{color:var(--ink);border-color:var(--line-strong)}
+
+  /* assumptions panel */
+  .panel{position:fixed;top:0;right:0;height:100vh;width:380px;max-width:92vw;background:var(--panel);z-index:60;
+         box-shadow:-12px 0 40px rgba(33,31,26,.18);transform:translateX(100%);transition:transform .25s ease;overflow-y:auto}
+  .panel.open{transform:translateX(0)}
+  .panel .phead{padding:22px 24px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+  .panel h3{font-family:var(--serif);font-size:21px;font-weight:500}
+  .panel .psub{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .pbody{padding:10px 24px 30px}
+  .pgroup{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--clay);font-weight:500;margin:18px 0 8px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;color:var(--ink);margin-bottom:4px}
+  .field input{width:100%;font-size:14px;font-family:var(--sans);padding:8px 10px;border:1px solid var(--line-strong);
+               border-radius:8px;background:var(--paper);color:var(--ink)}
+  .field input:focus{outline:none;border-color:var(--clay);background:#fff}
+  .prow{display:flex;gap:10px}.prow .field{flex:1}
+  .preset{display:flex;gap:8px;margin-top:6px}
+  .preset button{flex:1;font-size:12.5px;font-weight:500;padding:9px;border-radius:8px;border:1px solid var(--line-strong);
+                 background:var(--paper);cursor:pointer;color:var(--muted)}
+  .preset button.primary{background:var(--clay);color:#fff;border-color:var(--clay)}
+  .panel .live{font-size:12.5px;color:var(--muted);margin-top:14px;padding:12px;background:var(--paper);border-radius:10px}
+  .panel .live b{color:var(--clay-deep);font-weight:500}
+
+  /* gate (questionnaire shown before the deck) */
+  .gate{position:fixed;inset:0;z-index:80;background:var(--paper);overflow-y:auto;display:flex;justify-content:center;padding:6vh 5vw}
+  .gate-inner{max-width:780px;width:100%}
+  .gate .glogo{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);font-weight:500;margin-bottom:16px}
+  .gate h2{margin-bottom:14px}
+  .gate .gintro{font-size:15.5px;color:var(--muted);line-height:1.65;max-width:64ch}
+  .gate .gintro b{color:var(--ink);font-weight:500}
+  .gcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 26px 26px;margin-top:26px}
+  .gsec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--clay);font-weight:500;margin:24px 0 12px}
+  .ggrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+  @media(max-width:640px){.ggrid{grid-template-columns:1fr}}
+  .gfield label{display:block;font-size:13.5px;color:var(--ink);margin-bottom:5px;line-height:1.35}
+  .gfield label .req{color:var(--clay-deep);font-weight:500}
+  .gfield input,.gfield textarea{width:100%;font-family:var(--sans);font-size:14.5px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:9px;background:var(--paper);color:var(--ink);resize:vertical}
+  .gfield input:focus,.gfield textarea:focus{outline:none;border-color:var(--clay);background:#fff}
+  .gfield.invalid input{border-color:var(--clay-deep);background:#fbf2ee}
+  .gactions{margin-top:26px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .gbtn{font-size:15px;font-weight:500;color:#fff;background:var(--clay);border:none;padding:13px 28px;border-radius:10px;cursor:pointer}
+  .gbtn:hover{background:var(--clay-deep)}
+  .gnote{font-size:12.5px;color:var(--faint);max-width:32ch}
+  .gerr{color:var(--clay-deep);font-size:13px;margin-top:14px;display:none}
+  .gerr.show{display:block}
+
+  @media print{
+    .deck{height:auto;overflow:visible;display:block}
+    .slide{min-height:auto;page-break-after:always;border:none;padding:40px}
+    .counter,.progress,.hint,.tools{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="tools">
+  <button class="tbtn" id="openPanel">Adjust the numbers</button>
+</div>
+<div class="hint">← → to navigate</div>
+<div class="counter" id="counter">1</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1 TITLE -->
+  <section class="slide center">
+    <div class="pill" style="margin-bottom:26px"><span class="dot"></span> Predictive planning estimates · adjustable with your real figures</div>
+    <h1>22 automation workflows<br/>for the clinic, planned end-to-end</h1>
+    <p class="lead" style="margin-left:auto;margin-right:auto">A concrete, buildable roadmap to give the secretariat its time back — grounded in Welbewust Psycholoog's own procedures, with safety built in from the first line.</p>
+    <div class="metrics" style="max-width:780px;margin-top:36px">
+      <div class="metric accent"><div class="v">22</div><div class="l">workflows fully specified (one deliberately cut)</div></div>
+      <div class="metric accent"><div class="v" id="t-range">~700–880<small> h/yr</small></div><div class="l">predicted staff-hours returned</div></div>
+      <div class="metric accent"><div class="v" id="t-runs">~800<small>/mo</small></div><div class="l">automated task-runs once live</div></div>
+    </div>
+    <div class="footer">Welbewust Psycholoog · automation programme · review for administration & investor</div>
+  </section>
+
+  <!-- 2 PROBLEM -->
+  <section class="slide">
+    <div class="sec-head">
+      <div class="kicker">The opportunity</div>
+      <h2>The clinic runs on manual admin work</h2>
+      <p class="lead">Every referral, intake, invoice, no-show, GP letter and deadline today means a person clicking between Careweb, WeFact, Zivver, spreadsheets and email — by hand, on the clock, with no margin for a missed deadline.</p>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="v" id="cv-clin">~28</div><div class="l">psychologists &amp; therapists</div></div>
+      <div class="metric"><div class="v" id="cv-active">~600</div><div class="l">active client files</div></div>
+      <div class="metric"><div class="v" id="cv-intakes">~60<small>/mo</small></div><div class="l">new intakes</div></div>
+      <div class="metric"><div class="v" id="cv-ref">~70<small>/mo</small></div><div class="l">GP referrals to triage</div></div>
+      <div class="metric"><div class="v" id="cv-email">~50<small>/day</small></div><div class="l">client emails handled</div></div>
+    </div>
+    <p class="lead" style="margin-top:26px">Each of these numbers is a stream of small, repetitive, error-prone steps — exactly the work software is good at, and exactly the work that pulls skilled admins away from clients. <span style="color:var(--faint)">These figures are estimates; press “Adjust the numbers” to enter your real ones.</span></p>
+  </section>
+
+  <!-- 3 WHAT WE BUILT -->
+  <section class="slide">
+    <div class="sec-head"><div class="kicker">What this is</div><h2>A plan, not a pitch</h2></div>
+    <div class="grid3">
+      <div class="card bl"><h3>Fully specified</h3><p>Each of the 22 workflows is documented end-to-end: purpose, trigger, systems, business rules, step-by-step design, safety gates and a staged rollout. Any builder can pick one up and start.</p></div>
+      <div class="card bl"><h3>Grounded in your SOPs</h3><p>Every rule is traced back to the clinic's own written procedures — the 48-hour no-show rule, the closure checklist, the insurer waiting-time logic — not invented.</p></div>
+      <div class="card bl"><h3>Scoped with discipline</h3><p>One workflow (N17) was deliberately <b>cut</b> after analysis: it would have saved only minutes because the systems involved must stay human. We build what pays off.</p></div>
+    </div>
+    <p class="lead" style="margin-top:28px">Roughly a third of the building blocks already exist in the clinic's automation estate and will be reused, not rebuilt.</p>
+  </section>
+
+  <!-- 4 ROADMAP -->
+  <section class="slide">
+    <div class="sec-head"><div class="kicker">The roadmap at a glance</div><h2>All 22 workflows, by area</h2></div>
+    <div class="road" id="road"></div>
+    <div class="legend" id="legend"></div>
+    <div class="clickhint">Click any workflow to see what it does, how often it runs, and the predicted time it saves.</div>
+  </section>
+
+  <!-- 5 IMPACT -->
+  <section class="slide">
+    <div class="sec-head">
+      <div class="kicker">Predicted impact</div>
+      <h2>What it gives back — a defensible range</h2>
+      <p class="lead">We model an optimistic ceiling, then discount the softer (low-confidence) estimates. We lead with the conservative figure.</p>
+    </div>
+    <div class="metrics">
+      <div class="metric accent"><div class="v" id="m-cons">~700<small> h/yr</small></div><div class="l">Conservative base case — low-confidence lines discounted</div></div>
+      <div class="metric"><div class="v" id="m-ceiling">~880<small> h/yr</small></div><div class="l">Optimistic ceiling — every line at its modelled value</div></div>
+      <div class="metric"><div class="v" id="m-fte">~0.4–0.5<small> FTE</small></div><div class="l">Equivalent of a part-time admin role returned</div></div>
+      <div class="metric"><div class="v" id="m-runs">~800<small>/mo</small></div><div class="l">Automated task-runs carrying the load</div></div>
+    </div>
+    <div class="note" style="margin-top:24px"><b>Read these as hypotheses, not results.</b> They are pre-build planning estimates with residual human steps already subtracted. Every workflow first runs in silent “shadow mode,” logging its own real volume and edit rate — those measured numbers will replace the estimates here.</div>
+  </section>
+
+  <!-- 6 BY AREA -->
+  <section class="slide">
+    <div class="sec-head">
+      <div class="kicker">Where the hours come from</div>
+      <h2>Predicted hours returned, by area</h2>
+      <p class="lead">Modelled, per year. Intake and registration is the single biggest prize — the clinic's busiest, most repetitive bottleneck.</p>
+    </div>
+    <div class="bars" id="groupBars"></div>
+  </section>
+
+  <!-- 7 TOP -->
+  <section class="slide">
+    <div class="sec-head">
+      <div class="kicker">The heavy lifters</div>
+      <h2>The eight workflows that move the needle</h2>
+      <p class="lead">Modelled hours per year, confidence labelled. Click a bar for the full detail.</p>
+    </div>
+    <div class="bars" id="topBars"></div>
+  </section>
+
+  <div id="groupSlides"></div>
+
+  <!-- SAFETY -->
+  <section class="slide">
+    <div class="sec-head">
+      <div class="kicker">Why this is safe</div>
+      <h2>Built for a clinic, not a startup demo</h2>
+      <p class="lead">In healthcare, trust is the product. These guardrails are baked into every workflow.</p>
+    </div>
+    <div class="grid2">
+      <ul class="clean">
+        <li><b>A human approves every client message.</b> <span>Nothing is sent to a client automatically — staff click approve on each draft.</span></li>
+        <li><b>No automated money movement.</b> <span>Debt collection, credit notes and posted demand letters stay human, after Anna/Maaike sign-off.</span></li>
+        <li><b>The clinical record is never written by a bot.</b> <span>Careweb stays human by design (AVG). Workflows only prepare, check, draft, remind and log.</span></li>
+      </ul>
+      <ul class="clean">
+        <li><b>AI runs on the clinic's own computers.</b> <span>A local model — no client data leaves the building.</span></li>
+        <li><b>The computer decides facts, the AI only drafts.</b> <span>Money, dates and accept/reject are deterministic code; AI only reads, sorts and writes drafts.</span></li>
+        <li><b>Urgent risk jumps the queue.</b> <span>A suicide or danger signal in a referral skips straight to a named person in seconds.</span></li>
+      </ul>
+    </div>
+    <div class="note" style="margin-top:22px"><b>Everything ships switched off first.</b> New workflows go live inactive, in shadow mode, so we validate against reality with zero client risk before anything is turned on.</div>
+  </section>
+
+  <!-- STATUS -->
+  <section class="slide">
+    <div class="sec-head"><div class="kicker">Build status</div><h2>Most of this is ready to start now</h2></div>
+    <div class="status-band">
+      <div class="sb" style="border-top:4px solid var(--finance)">
+        <div class="h"><span class="d" style="background:var(--finance)"></span>Ready now</div>
+        <div class="big" style="color:var(--finance)">10</div>
+        <div class="l" style="font-size:12.5px;color:var(--muted);margin-top:6px">Zero external input needed</div>
+        <div class="ids">N5 · N6 · N7 · N8 · N9 · N10 · N11 · N12 · N13 · N16</div>
+      </div>
+      <div class="sb" style="border-top:4px solid var(--intake)">
+        <div class="h"><span class="d" style="background:var(--intake)"></span>One sign-off</div>
+        <div class="big" style="color:var(--intake)">6</div>
+        <div class="l" style="font-size:12.5px;color:var(--muted);margin-top:6px">Needs Javad's go-ahead</div>
+        <div class="ids">N2 · N14 · N15 · N18 · N19 · N22</div>
+      </div>
+      <div class="sb" style="border-top:4px solid var(--records)">
+        <div class="h"><span class="d" style="background:var(--records)"></span>One conversation</div>
+        <div class="big" style="color:var(--records)">5</div>
+        <div class="l" style="font-size:12.5px;color:var(--muted);margin-top:6px">Needs input from Anna / admins</div>
+        <div class="ids">N1 · N3 · N4 · N20 · N21</div>
+      </div>
+      <div class="sb" style="border-top:4px solid var(--faint)">
+        <div class="h"><span class="d" style="background:var(--faint)"></span>Cut by design</div>
+        <div class="big" style="color:var(--faint)">1</div>
+        <div class="l" style="font-size:12.5px;color:var(--muted);margin-top:6px">Not worth building</div>
+        <div class="ids">N17</div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:26px">Build sequence: <b>(1)</b> read-only / draft-only workflows that prove the patterns with no client risk → <b>(2)</b> the periodic deadline pack → <b>(3)</b> client-facing drafts through the approval loop → <b>(4)</b> standalone chains. One Anna conversation plus one sign-off unblocks all 21.</p>
+  </section>
+
+  <!-- ASK -->
+  <section class="slide center">
+    <div class="kicker">What's next</div>
+    <h2 style="max-width:18ch">Two short conversations turn the plan into running software</h2>
+    <div class="grid3" style="margin-top:36px;max-width:1000px;width:100%;text-align:left">
+      <div class="card"><h3>1 · Approve shadow mode</h3><p>Green-light building the workflows on the live system — all switched off, zero client risk — so they can start logging real numbers.</p></div>
+      <div class="card"><h3>2 · One admin session</h3><p>A single conversation with Anna fills the last data gaps (nine concrete items) and unblocks the remaining five workflows.</p></div>
+      <div class="card"><h3>3 · Measure, then commit</h3><p>Shadow-mode logs replace every estimate on these slides with measured hours — turning predictions into a proven business case.</p></div>
+    </div>
+    <p class="lead" style="margin-left:auto;margin-right:auto;margin-top:32px">The plan is done and disciplined. From here it is execution — and the first measurable wins are weeks, not months, away.</p>
+  </section>
+
+  <!-- METHODOLOGY -->
+  <section class="slide">
+    <div class="sec-head"><div class="kicker">Methodology &amp; honesty</div><h2>How these numbers were built</h2></div>
+    <div class="grid2">
+      <ul class="clean">
+        <li><b>Predictive, not measured.</b> <span>Every figure is a pre-build planning estimate, to be replaced by shadow-mode measurements.</span></li>
+        <li><b>One shared clinic baseline.</b> <span id="meth-baseline">~28 clinicians · ~60 intakes/mo · ~70 referrals/mo · ~600 active files · ~50 emails/day — so no two workflows contradict each other.</span></li>
+        <li><b>Conservative by construction.</b> <span>Each per-run saving subtracts the human steps that remain (approvals, Careweb entry, posting, judgement).</span></li>
+      </ul>
+      <ul class="clean">
+        <li><b>Headline shown as a range.</b> <span id="meth-range">~880 h/yr is the modelled ceiling; ~700 h/yr is the conservative figure after discounting low-confidence inputs.</span></li>
+        <li><b>Confidence is labelled, not hidden.</b> <span>About a third of the ceiling is low-confidence and marked as such on every chart.</span></li>
+        <li><b>Adjustable.</b> <span>Every number is driven by the variables in “Adjust the numbers” — change them to your real figures and the whole deck recalculates.</span></li>
+      </ul>
+    </div>
+    <div class="footer">Source: 22 implementation plans + clinic SOPs · figures independently sanity-checked · <span id="datestamp"></span></div>
+  </section>
+
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <button class="mclose" id="mclose" aria-label="Close">&times;</button>
+    <div class="mhead">
+      <div class="mtag" id="m-tags"></div>
+      <h3 class="mtitle" id="m-title"></h3>
+      <div class="mhl" id="m-headline"></div>
+    </div>
+    <div class="mbody">
+      <div class="msec"><div class="lab">What it does</div><p id="m-what"></p></div>
+      <div class="msec"><div class="lab">The manual work today</div><p id="m-problem"></p></div>
+      <div class="msec" style="border-bottom:none"><div class="lab">What stays human</div><p id="m-human"></p></div>
+    </div>
+    <div class="mstats">
+      <div class="mstat"><div class="v" id="m-freq"></div><div class="l">how often it runs</div></div>
+      <div class="mstat"><div class="v" id="m-saving"></div><div class="l">predicted, per year</div></div>
+      <div class="mstat"><div class="v" id="m-conf"></div><div class="l">estimate confidence</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ASSUMPTIONS PANEL -->
+<div class="panel" id="panel">
+  <div class="phead">
+    <h3>Adjust the numbers</h3>
+    <div class="psub">These are the variables behind every figure in this deck. Enter the clinic's real numbers and the charts, totals and per-workflow estimates recalculate instantly. Nothing is sent anywhere — it stays in your browser.</div>
+  </div>
+  <div class="pbody" id="pbody"></div>
+</div>
+
+<script>
+/* ====================== VARIABLES (edit these, or use the panel / URL params) ====================== */
+const DEFAULTS = {
+  // headline clinic volumes
+  clinicians: 28, activeClients: 600, intakesPerMonth: 60, referralsPerMonth: 70,
+  emailsPerDay: 50, noShowInvoicesPerMonth: 8, waitingListSize: 75, adminFTE: 2.5,
+  // per-workflow monthly volumes (derived defaults — adjust if known)
+  boChecksPerMonth: 52, emailRepliesPerMonth: 70, waitingTimeEmailsPerMonth: 35,
+  checkinCallsPerMonth: 52, gpLettersPerMonth: 39, handbookQueriesPerMonth: 120,
+  sportEventsPerMonth: 10, wellnessRequestsPerMonth: 8, waitlistActionsPerMonth: 14,
+  statusEventsPerMonth: 130, schedulingEventsPerMonth: 75,
+  // cadence constants
+  workdaysPerMonth: 21.7, weeksPerMonth: 4.33, fteHoursPerYear: 1728,
+};
+const CONFIG = Object.assign({}, DEFAULTS);
+// URL params override (e.g. ?activeClients=800&referralsPerMonth=90)
+new URLSearchParams(location.search).forEach((v,k)=>{ if(k in CONFIG && !isNaN(parseFloat(v))) CONFIG[k]=parseFloat(v); });
+
+// Optional: paste a Formspree endpoint here (https://formspree.io/f/xxxx) to receive the admins' answers by email.
+// Leave "" and the gate still works — answers personalise the deck and stay in the browser.
+const FORM_ENDPOINT = "";
+
+/* ====================== WORKFLOW DATA ====================== */
+// drv = which variable drives runs/month; min = minutes saved per run; conf = estimate confidence
+const WF = [
+  {id:"N1", g:"finance", nm:"Invoice reminder chaser", fq:"Every workday", drv:"workday", min:4, conf:"med",
+    d:"Scans the invoice list each morning, drafts the right reminder, and waits for one approval click.",
+    what:"Every weekday it scans the invoice overview, works out which unpaid invoices are now overdue and the right next step (1st reminder, 2nd reminder, payment-demand letter, or collection proposal), and double-checks each against WeFact so it never chases an already-paid invoice. It drafts the exact email or letter and posts it for one-click approval.",
+    problem:"Today an admin reviews the overview weekly by hand, counts the days on every invoice, looks each up in WeFact and writes reminders one by one — about 20–40 minutes a week, and easy to let one slip past its deadline.",
+    human:"A person approves every reminder, letter and collection proposal. Printing and posting demand letters, debt-collection submission and credit-note decisions stay fully human."},
+  {id:"N2", g:"finance", nm:"No-show fee invoicing", fq:"Per no-show · ~8/mo", drv:"noShowInvoicesPerMonth", min:10, conf:"med",
+    d:"Applies the 48-hour rule and drafts the €114 invoice plus fee email from a 30-second form.",
+    what:"When a client misses an appointment or cancels too late, a staff member fills a 30-second form. The assistant applies the 48-hour rule (including weekends, holidays and the ‘Monday = cancel by Friday noon’ case), prepares the €114 WeFact invoice, drafts the fee email in the client’s language, and readies the tracking row — all in one approval card.",
+    problem:"Today this means marking it in Careweb, creating the invoice by hand, adding a spreadsheet line and writing the email separately — and the 48-hour back-count is easily miscalculated. About 10–15 minutes per case, often delayed.",
+    human:"A person confirms the no-show in Careweb and approves the card before anything sends. Credit-note decisions stay with Anna."},
+  {id:"N3", g:"finance", nm:"Claim-error triage", fq:"Weekly", drv:"weekly", min:30, conf:"med",
+    d:"Reads Careweb's weekly billing-error list, de-duplicates, and drafts a fix per psychologist.",
+    what:"Every Monday it reads Careweb’s weekly list of claim errors that block billing the insurer, removes duplicates, looks up what each error code means, and sorts them: psychologist-only fixes get a ready-to-send email, admin fixes get a clear Careweb to-do card — all for one-tap approval, with a weekly summary.",
+    problem:"Today an admin exports the report, hunts for duplicates, opens a reference for each code, and writes a separate email per psychologist. Unresolved errors mean delivered sessions that cannot be billed — lost income and a compliance risk.",
+    human:"The admin approves every drafted email and performs all Careweb fixes by hand. AGB-code and unknown-code cases escalate to Anna/Maaike."},
+  {id:"N4", g:"finance", nm:"EHIC invoice batch", fq:"Monthly", drv:"monthly", min:35, conf:"med",
+    d:"Builds the monthly foreign-insurer (postal) invoice batch and print-ready pack in one approval.",
+    what:"Once a month it takes the export of EHIC (EU-resident) treatments billed by post, groups each client’s sessions into one invoice, creates the WeFact drafts, fills the standard cover letter, and bundles a print-ready pack — presented as one approval listing every client, invoice number, period and amount.",
+    problem:"Today an admin pulls the export, filters the right clients, creates each invoice by hand, fills the letter and prepares envelopes — fiddly and repetitive, about 45 minutes monthly.",
+    human:"The admin runs the Careweb export, approves the batch, and prints and posts the envelopes; credit notes are never automated."},
+  {id:"N5", g:"records", nm:"Dossier closure check", fq:"Weekly", drv:"weekly", min:75, conf:"med",
+    d:"Each Friday flags exactly what is missing on every near-closing file, weeks before closure.",
+    what:"Every Friday it reviews every active file against the full closure checklist (signed agreement, GP in/out letters, pre/post questionnaires, diagnosis, identity and insurance checks, and more) and, for files nearing the end of treatment, posts a card showing what is done and what is missing with a plain fix for each gap — plus a weekly summary. It only reads; it never changes the record.",
+    problem:"Today missing items are discovered only at the moment of closing in Careweb, forcing a stop-and-chase for a missing GP letter, an unsigned agreement, a missing post-measurement or unresolved billing errors. Closure is slow and often stuck waiting on someone.",
+    human:"A person does all the fixing in Careweb and closes the file; the assistant only flags gaps. Clinical judgement stays human."},
+  {id:"N6", g:"records", nm:"BO sheet pre-check", fq:"Daily + per send", drv:"boChecksPerMonth", min:7, conf:"med",
+    d:"Catches missing client data before a treatment-agreement send fails, ending the error loop.",
+    what:"Before a treatment agreement (BO) is sent, the client’s row must be complete. This checks the seven required fields per client and, if anything is missing, posts a note saying exactly which client and field, with current values shown. It runs every morning and the instant a psychologist tries to send.",
+    problem:"Today the psychologist only learns a row is incomplete after the send fails, then forwards the error to the secretariat, who drops everything to find and fix the field — a two-person interrupt loop that stalls the agreement.",
+    human:"A person corrects the sheet; the assistant only detects and pinpoints the gap. Choosing the right insurer or email stays human."},
+  {id:"N7", g:"email", nm:"More emails auto-drafted", fq:"~70/mo", drv:"emailRepliesPerMonth", min:4, conf:"med",
+    d:"Adds six more everyday email types (re-registration, reimbursement, ADHD, privacy…) to the front desk.",
+    what:"Adds six more everyday question types to the existing front-desk email assistant — re-registration, reimbursement, ADHD, privacy-statement, switch/leave-a-psychologist, and complaints. Each gets the right standard reply (Dutch or English), name filled in, for one-click approval. ADHD replies first check insurer coverage; complaints are never auto-answered.",
+    problem:"Today an admin reads each email, decides which situation applies, opens the matching template, fills name and language, and for ADHD checks the insurer — manual look-up-and-copy work repeated many times a week.",
+    human:"Every draft is approved before sending. Re-registration needs a Careweb discharge-date check; switching needs a Careweb update; complaints are fully human-handled."},
+  {id:"N8", g:"email", nm:"Waiting-time responder", fq:"~35/mo", drv:"waitingTimeEmailsPerMonth", min:6, conf:"med",
+    d:"Answers ‘how long is the wait?’ with the three-spreadsheet lookup, never quoting a frozen insurer.",
+    what:"When a client asks how long they will wait, it reads the email, finds their insurer, and drafts one of three replies: unknown insurer (asks, gives a general range), accepted insurer (quotes the first free intake week from the planning sheets), or frozen insurer (explains the clinic cannot take them and points to care-mediation). Every number comes only from the clinic’s sheets.",
+    problem:"Today an admin opens three spreadsheets in sequence to find the first free week, applies per-psychologist rules, and must remember which insurers are frozen — fiddly and error-prone for every email.",
+    human:"An admin approves every draft; frozen-insurer replies need an explicit confirmation. Ambiguous cases route to a human with no draft."},
+  {id:"N9", g:"ops", nm:"NZA deadline reminder", fq:"Monthly", drv:"monthly", min:8, conf:"med",
+    d:"Monthly checklist + escalating reminders so the statutory waiting-time report is never late.",
+    what:"On the 1st it creates one to-do card walking the admin through the legally required NZA waiting-time report, then sends escalating reminders on the 5th, 8th, 9th and 10th if it is not yet ticked off — and alerts Anna if still undone by the 10th. It never logs into the portal; entry stays human.",
+    problem:"Once a month the admin must remember to file before the strict 11th, recall the multi-step procedure, and self-police the deadline — so a forgotten month means a late statutory report.",
+    human:"Reading and entering the figures into Zorgbeeld, pulling the Careweb list, and ticking the card stay human. The value here is risk-avoidance, not minutes."},
+  {id:"N10", g:"ops", nm:"Orphan-billing review", fq:"Monthly", drv:"monthly", min:10, conf:"med",
+    d:"Monthly card + reminders so billable treatment activity never slips through unbilled.",
+    what:"Each month it opens a pre-filled to-do card for the ‘orphan’ review — treatment activity not yet linked to a billable funding form, which would otherwise never get invoiced — with the exact period and a checklist, plus reminders on the 10th, 15th and 20th and an Anna alert if unfinished.",
+    problem:"Today the admin must remember to run it monthly, look up where the last review ended, re-type the checklist and self-police — easy to forget, and forgotten orphans mean treatment that is never billed.",
+    human:"Reviewing and fixing each orphan in Careweb and ticking the card stay human; the assistant creates the card, tracks the period and nudges."},
+  {id:"N11", g:"email", nm:"Check-in call list & logger", fq:"~52/mo", drv:"checkinCallsPerMonth", min:4, conf:"med",
+    d:"Builds the weekly check-in call list and logs every outcome back; unhappy clients reach a manager.",
+    what:"Every Monday it builds a ready-to-call list of clients due for a ‘how is treatment going?’ check-in — skipping those already called or without a number, longest-waiting first, capped at 20, phone numbers partly hidden. After each call the admin fills a short form (result + 1–10 score) written straight back to the sheet; dissatisfaction (with consent) creates a manager card.",
+    problem:"Today the admin works out who to call, sorts by wait, copies numbers, and hand-types every outcome into the right row — fiddly bookkeeping that is easy to get wrong, and dissatisfaction must be remembered and reported separately.",
+    human:"The admin makes every call, judges dissatisfaction, asks consent and types comments. The manager acts on the escalation. The call itself stays human."},
+  {id:"N12", g:"records", nm:"GP letter log & audit", fq:"~39/mo", drv:"gpLettersPerMonth", min:2, conf:"med",
+    d:"One-click logging of every GP letter sent, with a weekly net catching any never sent.",
+    what:"When an admin has finished sending a GP letter, a one-click form logs it centrally with a timestamp and a Slack confirmation (warning if the GP address was unverified). Every Tuesday it compares Careweb’s letter records against the log and flags any letter that exists but was never logged as sent.",
+    problem:"Today the admin is supposed to jot the client number into Trello afterward — easy to forget, in a separate tool, with no way to spot a letter created but never sent, and no flag for an unverified address.",
+    human:"The admin reads, verifies the address, locks and sends via Zivver, fills the form, and follows up on anything the weekly audit flags."},
+  {id:"N13", g:"knowledge", nm:"Ask-the-handbook bot", fq:"~120/mo", drv:"handbookQueriesPerMonth", min:4, conf:"low",
+    d:"A private, on-premises assistant answering staff questions from the 128-page handbook, with citations.",
+    what:"A private chat assistant that knows the clinic’s entire ~128-page procedure handbook. Ask ‘how do I send a no-show invoice?’ and get a clear, cited answer in seconds — in Dutch or English. It answers only from official documents, refuses what it can’t find, runs entirely on the clinic’s own computers, and never performs any task.",
+    problem:"Today an unsure admin or new hire hunts through dozens of handbook pages or interrupts a senior colleague. New staff lean on seniors constantly; even trained staff lose minutes finding the right procedure.",
+    human:"A person reads the answer and decides whether to act; the assistant never does the task. Clinical questions are out of scope and refused."},
+  {id:"N14", g:"intake", nm:"Referral letter reader", fq:"~70/mo", drv:"referralsPerMonth", min:9, conf:"med",
+    d:"Reads every GP referral, checks the accept/reject rules, drafts replies; urgent risk jumps to a human.",
+    what:"When a GP referral arrives by email, it reads the PDF, pulls the key details (name, date of birth, insurer, diagnosis, referral date, care requested) and checks them against the accept/reject rules — completeness, insurer intake-stop, treated diagnosis, urgency — then prepares a recommendation and ready-to-send draft replies. A suicide or danger signal skips the queue straight to a named person.",
+    problem:"Today an admin opens every referral, reads it end to end, checks the insurer against a live aanmeldstop list, runs the rules in their head, and writes the right reply from scratch — the busiest, most repetitive intake bottleneck, where a freeze or risk signal is easy to miss.",
+    human:"A person reviews every recommendation and presses send; all Careweb entry stays human. Borderline cases and any HIGH-RISK case stay with staff or psychologists."},
+  {id:"N15", g:"intake", nm:"Intake confirmation mailer", fq:"~60/mo", drv:"intakesPerMonth", min:5, conf:"med",
+    d:"Builds the full intake confirmation email (NL/EN, attachment, crisis numbers) within minutes of booking.",
+    what:"When an intake is booked, it instantly builds the full confirmation email — date, time, psychologist, online or in person; attaches the Sport & Therapy workbook; and includes the intake explanation, questionnaire notice, free trial-workout link, cancellation rules with the €114 fee, and crisis numbers — in Dutch and English, shown as a preview for one-click send.",
+    problem:"Today every booked intake means copying the email from Careweb, pasting a long template into Gmail, filling about six details, choosing the language, attaching the PDF and proofreading legally important terms — repetitive, slow and easy to get wrong.",
+    human:"A human reviews, picks the language and presses send. The admin still updates the Careweb phase and activates the client’s Embloom account."},
+  {id:"N16", g:"ops", nm:"Free-slot tracker prompt", fq:"Every workday", drv:"workday", min:7, conf:"med",
+    d:"Daily prompt + auto-write so the availability sheet behind every waiting-time quote stays fresh.",
+    what:"Each morning it posts a structured card asking the secretariat to update how many free treatment slots each psychologist has for the next four weeks — pre-showing current numbers and each psychologist’s rules, so they only change what differs. On submit, the counts and a ‘last updated’ date are written to the planning sheet; a quiet alert fires if nobody updates by 10:30.",
+    problem:"The free-slot sheet behind every waiting-time answer is updated by hand whenever someone remembers. Because Careweb can’t share calendar data, slots are read off calendars and typed in — so it drifts and gives wrong answers.",
+    human:"The whole Careweb read stays human: open Careweb, view each calendar, count slots, type them. The automation prompts, pre-fills, validates and writes to the sheet."},
+  {id:"N17", g:"cut", nm:"Secure-send prep (cut)", fq:"Not built", drv:"cut", min:0, conf:"low",
+    d:"Deliberately cut — Careweb and Secudoc stay human, so prep would save only minutes.",
+    what:"Deliberately not built. The idea was to read a secure-send request and prepare a task card with the exact Careweb download path and pre-filled Secudoc fields. It was dropped because the document lives in Careweb (no connection) and Secudoc needs a logged-in human session, so it would save only minutes — a disciplined decision not to build low-value automation.",
+    problem:"Each secure send is a chain of manual steps across three systems, but no single step takes long — so there is little to reclaim.",
+    human:"N/A — cut. The time-consuming steps all remain manual by policy, which is exactly why it was dropped."},
+  {id:"N18", g:"knowledge", nm:"Sport-therapy autopilot", fq:"Mixed · ~10/mo", drv:"sportEventsPerMonth", min:12, conf:"low",
+    d:"Runs the whole sport-therapy follow-up chain: welcome, call card, dashboard, survey, dropout reporting.",
+    what:"When a client joins the Sport & Therapy program, it runs the whole follow-up chain: drafts and (on approval) sends the welcome email with booking link and workbook, creates a next-day call card with a script, keeps the participant dashboard current, sends the one-month satisfaction survey, gathers responses weekly, flags 3-week absences, prompts a biweekly trainer check, and logs every dropout with a report to the owner.",
+    problem:"Today a student and the secretariat do this by hand — each confirmation, the next-day call, sheet updates, remembering the survey exactly one month after each start, weekly response checks, trainer chases and dropout reports — many small recurring tasks that are easy to forget.",
+    human:"The next-day client call is human (script provided). Staff approve emails and surveys before sending; the biweekly trainer check is a human call. Reporting dropouts stays human."},
+  {id:"N19", g:"knowledge", nm:"Wellness booking handler", fq:"Per request · ~8/mo", drv:"wellnessRequestsPerMonth", min:6, conf:"med",
+    d:"Checks staff wellness-visit requests against the house rules and drafts confirm/reject in one click.",
+    what:"When a staff member submits the form to book a wellness visit (fitness, pool or sauna) at Van der Valk, it checks the house rules — 24-hour notice, opening hours (no pool during swim lessons), max one visit a week — and drafts the right confirmation or polite rejection for approval, plus a to-do card with step-by-step booking instructions (an optional advanced mode can book automatically).",
+    problem:"Today the secretariat reads each request, checks several fiddly rules, logs into LastPass and the Van der Valk site, reserves the slot and writes a reply by hand — a small but error-prone chore that interrupts the day.",
+    human:"A staff member approves every confirmation or rejection. In the default rollout a human still makes the actual booking from the card."},
+  {id:"N20", g:"intake", nm:"Waiting-list keeper", fq:"Mixed · ~14/mo", drv:"waitlistActionsPerMonth", min:7, conf:"low",
+    d:"Keeps the waiting list self-updating: flags long-waiters and matches freed slots to the right client.",
+    what:"It watches the intake sheet: the moment a client is marked as needing the waiting list, it gathers their details and creates a ready-to-action card for Careweb entry (or pings staff if their insurer has an intake-stop). Every Monday it reviews the whole list — flagging anyone waiting too long and matching newly freed slots to the longest-waiting suitable client — with a short weekly summary.",
+    problem:"Today the secretariat adds every waiting-list client by hand and must remember to review the list to spot long-waiters, already-seen clients and freed slots — easy to let go stale, and matching is done by eye.",
+    human:"A person confirms every card and makes the Careweb update. Intake-stop cases and which client fills a freed slot stay human judgement."},
+  {id:"N21", g:"intake", nm:"Registration-list updater", fq:"~130/mo", drv:"statusEventsPerMonth", min:2.5, conf:"low",
+    d:"Auto-fills the central registration dashboard from where events happen, and flags any ‘stuck’ client.",
+    what:"The clinic’s master registration list (a Google Sheet) tracks every new client through referral → screening sent → returned → call booked → intake booked. This watches where those events actually happen (the booking tool and the email/screening flow) and fills the right date and status automatically, and every morning flags any client ‘stuck’ in a status too long.",
+    problem:"Today this central dashboard is kept current by hand — someone switches over and updates the right cell on every status change. It is easy to forget, and a stale row causes wrong document timing, missed billing and clients in the wrong status.",
+    human:"A person acts on every ‘stuck’ flag and resolves any unmatched booking. Careweb is never touched. Thresholds and columns must be confirmed by Anna/Maaike before go-live."},
+  {id:"N22", g:"ops", nm:"Scheduling helper", fq:"Mixed · ~75/mo", drv:"schedulingEventsPerMonth", min:6, conf:"low",
+    d:"Turns every online booking into a prepped call card and never lets a session go unregistered.",
+    what:"When a client books a 5-minute planning call online, it prepares a to-do card with everything the secretariat needs before phoning — who the client is, their insurer, their stated preferences (e.g. ‘female therapist, face-to-face, EMDR’). It also handles cancellations, sets up video appointments with a ready Google Meet link (after approval), and each morning lists the day’s appointments and the previous day’s sessions still needing recording.",
+    problem:"Today every booked call means noticing the email, looking the client up, checking the insurer and reading preferences before calling — then later remembering to record the session, update the dashboard, and build a Meet link by hand. Scattered and easy to skip steps.",
+    human:"The scheduling call and clinical judgement stay human; Careweb registration is always manual. Every video-invite message is approved before sending."},
+];
+
+const GROUPS = [
+  {key:"finance",   name:"Finance & billing",        color:"var(--finance)",   cvar:"#1d7a5f", bg:"var(--finance-bg)",
+    blurb:"Money in, errors out — chasing overdue invoices, billing no-shows and foreign insurers, and clearing the claim errors that block insurer payment."},
+  {key:"intake",    name:"Intake & registration",    color:"var(--intake)",    cvar:"#2f6cb0", bg:"var(--intake-bg)",
+    blurb:"The front door — reading referrals, confirming intakes, and keeping the waiting list and registration dashboard current."},
+  {key:"email",     name:"Email & client follow-up", color:"var(--email)",     cvar:"#6b5bb5", bg:"var(--email-bg)",
+    blurb:"The front desk — auto-drafting the most common client emails and running the weekly treatment check-in calls."},
+  {key:"records",   name:"Records & quality",        color:"var(--records)",   cvar:"#b07514", bg:"var(--records-bg)",
+    blurb:"Getting the dossier right — catching missing data before a send or a closure fails, and auditing GP correspondence."},
+  {key:"ops",       name:"Scheduling & compliance",  color:"var(--ops)",       cvar:"#4759a8", bg:"var(--ops-bg)",
+    blurb:"Calendars and deadlines — keeping availability fresh, prepping every booking, and never missing a statutory or billing deadline."},
+  {key:"knowledge", name:"Knowledge & wellness",     color:"var(--knowledge)", cvar:"#c0613f", bg:"var(--knowledge-bg)",
+    blurb:"Enablement and perks — an on-premises handbook assistant plus the sport-therapy and staff-wellness chains."},
+];
+const confLabel = {high:"high", med:"medium", low:"low"};
+const confWeight = {high:1, med:0.9, low:0.6};
+
+/* ====================== COMPUTE ====================== */
+function runsFor(w){
+  const m = {
+    workday:CONFIG.workdaysPerMonth, weekly:CONFIG.weeksPerMonth, monthly:1, cut:0,
+    noShowInvoicesPerMonth:CONFIG.noShowInvoicesPerMonth, boChecksPerMonth:CONFIG.boChecksPerMonth,
+    emailRepliesPerMonth:CONFIG.emailRepliesPerMonth, waitingTimeEmailsPerMonth:CONFIG.waitingTimeEmailsPerMonth,
+    checkinCallsPerMonth:CONFIG.checkinCallsPerMonth, gpLettersPerMonth:CONFIG.gpLettersPerMonth,
+    handbookQueriesPerMonth:CONFIG.handbookQueriesPerMonth, referralsPerMonth:CONFIG.referralsPerMonth,
+    intakesPerMonth:CONFIG.intakesPerMonth, sportEventsPerMonth:CONFIG.sportEventsPerMonth,
+    wellnessRequestsPerMonth:CONFIG.wellnessRequestsPerMonth, waitlistActionsPerMonth:CONFIG.waitlistActionsPerMonth,
+    statusEventsPerMonth:CONFIG.statusEventsPerMonth, schedulingEventsPerMonth:CONFIG.schedulingEventsPerMonth,
+  };
+  return m[w.drv] || 0;
+}
+function hrsYr(w){ return runsFor(w)*w.min/60*12; }
+function round10(n){ return Math.round(n/10)*10; }
+
+let TOT = {};
+function compute(){
+  WF.forEach(w=>{ w._runs = runsFor(w); w._hrs = Math.round(hrsYr(w)); });
+  const active = WF.filter(w=>w.g!=="cut");
+  const ceiling = active.reduce((a,w)=>a+hrsYr(w),0);
+  const conservative = active.reduce((a,w)=>a+hrsYr(w)*confWeight[w.conf],0);
+  const runs = active.reduce((a,w)=>a+w._runs,0);
+  TOT = {
+    ceiling:Math.round(ceiling), conservative:Math.round(conservative), runs:Math.round(runs),
+    ceil10:round10(ceiling), cons10:round10(conservative), runs50:Math.round(runs/50)*50,
+    fteLow:(conservative/CONFIG.fteHoursPerYear), fteHigh:(ceiling/CONFIG.fteHoursPerYear),
+  };
+}
+
+/* ====================== RENDER ====================== */
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+
+function renderRoadmap(){
+  const road=document.getElementById('road'); road.innerHTML='';
+  GROUPS.forEach(grp=>{
+    const col=el('div','col');
+    const h=el('h4',null,grp.name); h.style.color=grp.color; col.appendChild(h);
+    WF.filter(w=>w.g===grp.key).forEach(w=>{
+      const c=el('div','wf'); c.style.background=grp.bg; c.style.borderColor=grp.bg; c.dataset.wf=w.id;
+      c.innerHTML='<div class="id" style="color:'+grp.color+'">'+w.id+'</div><div class="nm">'+w.nm+'</div><div class="fq">'+w.fq+'</div>';
+      col.appendChild(c);
+    });
+    road.appendChild(col);
+  });
+  const legend=document.getElementById('legend'); legend.innerHTML='';
+  GROUPS.forEach(g=>{ const s=el('span',null,'<i style="background:'+g.cvar+'"></i>'+g.name); legend.appendChild(s); });
+  const cut=WF.find(w=>w.g==='cut');
+  legend.appendChild(el('span',null,'<i style="background:#cfc9ba"></i>'+cut.id+' cut by design'));
+}
+
+function renderGroupBars(){
+  const gb=document.getElementById('groupBars'); gb.innerHTML='';
+  const gt=GROUPS.map(g=>({name:g.name,cvar:g.cvar,hrs:WF.filter(w=>w.g===g.key).reduce((a,b)=>a+b._hrs,0)})).sort((a,b)=>b.hrs-a.hrs);
+  const max=Math.max(...gt.map(g=>g.hrs),1);
+  gt.forEach(g=>{
+    const row=el('div','bar-row');
+    row.innerHTML='<div class="lab">'+g.name+'</div>'+
+      '<div class="track"><div class="fill" style="width:'+Math.round(g.hrs/max*100)+'%;background:'+g.cvar+'"></div></div>'+
+      '<div class="val">'+g.hrs+' h</div>';
+    gb.appendChild(row);
+  });
+}
+
+function renderTopBars(){
+  const tb=document.getElementById('topBars'); tb.innerHTML='';
+  const top=[...WF].filter(w=>w.g!=='cut').sort((a,b)=>b._hrs-a._hrs).slice(0,8);
+  const max=Math.max(...top.map(w=>w._hrs),1);
+  top.forEach(w=>{
+    const grp=GROUPS.find(g=>g.key===w.g);
+    const row=el('div','bar-row'); row.dataset.wf=w.id;
+    row.innerHTML='<div class="lab">'+w.nm+'<small>'+w.id+' · '+grp.name+'</small></div>'+
+      '<div class="track"><div class="fill" style="width:'+Math.round(w._hrs/max*100)+'%;background:'+grp.cvar+'"></div></div>'+
+      '<div class="val">'+w._hrs+' h<span class="conf '+w.conf+'">'+confLabel[w.conf]+'</span></div>';
+    tb.appendChild(row);
+  });
+}
+
+function renderGroupSlides(){
+  const gs=document.getElementById('groupSlides'); gs.innerHTML='';
+  GROUPS.forEach(grp=>{
+    const items=WF.filter(w=>w.g===grp.key);
+    const sec=el('section','slide');
+    const rows=items.map(w=>'<tr class="row" data-wf="'+w.id+'"><td style="white-space:nowrap"><b style="color:'+grp.color+'">'+w.id+'</b> &nbsp;'+w.nm+
+      '</td><td class="wid">'+w.d+'</td><td class="r">'+w.fq+'</td><td class="r" id="gh-'+w.id+'">'+w._hrs+' h/yr<span class="conf '+w.conf+'">'+confLabel[w.conf]+'</span></td></tr>').join('');
+    sec.innerHTML=
+      '<div class="sec-head"><div class="kicker" style="color:'+grp.color+'">'+grp.name+'</div>'+
+      '<h2>'+grp.name+'</h2><p class="lead">'+grp.blurb+'</p></div>'+
+      '<table class="det"><thead><tr><th>Workflow</th><th>What it does</th><th class="r">Runs</th><th class="r">Est. saving</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<p class="lead" style="margin-top:18px">Area total: <b style="color:'+grp.color+'" id="area-'+grp.key+'">~'+items.reduce((a,b)=>a+b._hrs,0)+' hours/year</b> predicted. <span style="color:var(--faint)">Estimates; confidence labelled per line. Click a row for detail.</span></p>';
+    gs.appendChild(sec);
+  });
+}
+
+function injectTotals(){
+  const rangeTxt = '~'+TOT.cons10+'–'+TOT.ceil10;
+  document.getElementById('t-range').innerHTML = rangeTxt+'<small> h/yr</small>';
+  document.getElementById('t-runs').innerHTML = '~'+TOT.runs50+'<small>/mo</small>';
+  document.getElementById('m-cons').innerHTML = '~'+TOT.cons10+'<small> h/yr</small>';
+  document.getElementById('m-ceiling').innerHTML = '~'+TOT.ceil10+'<small> h/yr</small>';
+  document.getElementById('m-runs').innerHTML = '~'+TOT.runs50+'<small>/mo</small>';
+  document.getElementById('m-fte').innerHTML = '~'+TOT.fteLow.toFixed(1)+'–'+TOT.fteHigh.toFixed(1)+'<small> FTE</small>';
+  document.getElementById('cv-clin').textContent = '~'+CONFIG.clinicians;
+  document.getElementById('cv-active').textContent = '~'+CONFIG.activeClients;
+  document.getElementById('cv-intakes').innerHTML = '~'+CONFIG.intakesPerMonth+'<small>/mo</small>';
+  document.getElementById('cv-ref').innerHTML = '~'+CONFIG.referralsPerMonth+'<small>/mo</small>';
+  document.getElementById('cv-email').innerHTML = '~'+CONFIG.emailsPerDay+'<small>/day</small>';
+  document.getElementById('meth-baseline').textContent =
+    '~'+CONFIG.clinicians+' clinicians · ~'+CONFIG.intakesPerMonth+' intakes/mo · ~'+CONFIG.referralsPerMonth+' referrals/mo · ~'+CONFIG.activeClients+' active files · ~'+CONFIG.emailsPerDay+' emails/day — so no two workflows contradict each other.';
+  document.getElementById('meth-range').textContent =
+    '~'+TOT.ceil10+' h/yr is the modelled ceiling; ~'+TOT.cons10+' h/yr is the conservative figure after discounting low-confidence inputs.';
+  // group slide hrs cells + area totals
+  WF.forEach(w=>{ const c=document.getElementById('gh-'+w.id); if(c) c.innerHTML=w._hrs+' h/yr<span class="conf '+w.conf+'">'+confLabel[w.conf]+'</span>'; });
+  GROUPS.forEach(g=>{ const a=document.getElementById('area-'+g.key); if(a) a.textContent='~'+WF.filter(w=>w.g===g.key).reduce((s,w)=>s+w._hrs,0)+' hours/year'; });
+}
+
+function renderAll(){ compute(); renderGroupBars(); renderTopBars(); injectTotals(); }
+
+/* ====================== MODAL ====================== */
+const overlay=document.getElementById('overlay');
+function openModal(id){
+  const w=WF.find(x=>x.id===id); if(!w) return;
+  const grp=GROUPS.find(g=>g.key===w.g) || {name:'—',color:'var(--faint)',cvar:'#9a958b',bg:'#eee'};
+  const statusMap={N17:['Cut by design','#9a958b','#f1efe8']};
+  document.getElementById('m-tags').innerHTML =
+    '<span class="tag" style="background:'+grp.bg+';color:'+grp.cvar+'">'+w.id+' · '+grp.name+'</span>'+
+    (w.g==='cut'?'<span class="tag" style="background:#f1efe8;color:#6e6a62">Not built</span>':'');
+  document.getElementById('m-title').textContent = w.nm.replace(' (cut)','');
+  document.getElementById('m-headline').textContent = w.d;
+  document.getElementById('m-what').textContent = w.what;
+  document.getElementById('m-problem').textContent = w.problem;
+  document.getElementById('m-human').textContent = w.human;
+  document.getElementById('m-freq').textContent = w.g==='cut' ? '—' : (['workday','weekly','monthly'].includes(w.drv) ? w.fq : '~'+Math.round(w._runs)+'/mo');
+  document.getElementById('m-saving').textContent = w.g==='cut' ? '—' : '~'+w._hrs+' h';
+  document.getElementById('m-conf').innerHTML = '<span class="conf '+w.conf+'">'+confLabel[w.conf]+'</span>';
+  overlay.classList.add('open');
+}
+function closeModal(){ overlay.classList.remove('open'); }
+document.getElementById('mclose').onclick=closeModal;
+overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+document.addEventListener('click', e=>{ const t=e.target.closest('[data-wf]'); if(t) openModal(t.dataset.wf); });
+
+/* ====================== ASSUMPTIONS PANEL ====================== */
+const FIELDS = [
+  {grp:"Clinic volume", items:[
+    {k:"clinicians", label:"Treating psychologists & therapists"},
+    {k:"adminFTE", label:"Admin / secretariat staff (FTE)"},
+    {k:"activeClients", label:"Active client files (open dossiers)"},
+    {k:"intakesPerMonth", label:"New intakes per month"},
+    {k:"referralsPerMonth", label:"GP referrals received per month"},
+    {k:"noShowInvoicesPerMonth", label:"No-show fee invoices per month"},
+    {k:"waitingListSize", label:"Clients on the waiting list"},
+  ]},
+  {grp:"Email & correspondence", items:[
+    {k:"emailsPerDay", label:"Client emails handled per day"},
+    {k:"emailRepliesPerMonth", label:"Standard-reply emails per month (N7)"},
+    {k:"waitingTimeEmailsPerMonth", label:"Waiting-time questions per month (N8)"},
+    {k:"gpLettersPerMonth", label:"GP letters sent per month (N12)"},
+    {k:"checkinCallsPerMonth", label:"Check-in calls logged per month (N11)"},
+  ]},
+  {grp:"Intake & scheduling", items:[
+    {k:"boChecksPerMonth", label:"BO pre-checks per month (N6)"},
+    {k:"statusEventsPerMonth", label:"Registration status events per month (N21)"},
+    {k:"schedulingEventsPerMonth", label:"Online bookings/cancellations per month (N22)"},
+    {k:"waitlistActionsPerMonth", label:"Waiting-list actions per month (N20)"},
+  ]},
+  {grp:"Knowledge & lifestyle", items:[
+    {k:"handbookQueriesPerMonth", label:"Handbook questions per month (N13)"},
+    {k:"sportEventsPerMonth", label:"Sport-therapy events per month (N18)"},
+    {k:"wellnessRequestsPerMonth", label:"Wellness booking requests per month (N19)"},
+  ]},
+];
+// fields the admin MUST answer before the deck unlocks (others are optional → keep the estimate)
+const GATE_REQUIRED = ["activeClients","intakesPerMonth","referralsPerMonth","adminFTE","emailsPerDay"];
+const GATE_TEXT = [
+  {k:"_name", label:"Your name & role (so we know who answered)"},
+  {k:"_pain", label:"Which task costs your team the most time today?", area:true},
+  {k:"_existing", label:"Is anything already auto-updating the registration / aanmeld sheet (e.g. an Apps Script)?", area:true},
+];
+
+function buildPanel(){
+  const pb=document.getElementById('pbody'); pb.innerHTML='';
+  FIELDS.forEach(sec=>{
+    pb.appendChild(el('div','pgroup',sec.grp));
+    sec.items.forEach(f=>{
+      const wrap=el('div','field');
+      wrap.innerHTML='<label>'+f.label+'</label><input type="number" min="0" step="1" data-k="'+f.k+'" value="'+CONFIG[f.k]+'">';
+      pb.appendChild(wrap);
+    });
+  });
+  const live=el('div','live','Predicted: <b id="live-range">~'+TOT.cons10+'–'+TOT.ceil10+' h/yr</b> · <b id="live-runs">~'+TOT.runs50+'/mo</b>');
+  pb.appendChild(live);
+  const pr=el('div','preset');
+  pr.innerHTML='<button id="resetBtn">Reset to estimates</button><button class="primary" id="copyLink">Copy shareable link</button>';
+  pb.appendChild(pr);
+  pb.appendChild(el('div',null,'<div style="font-size:11.5px;color:var(--faint);margin-top:10px;line-height:1.5">The “shareable link” bakes your numbers into the URL — send it and the recipient sees the deck with these figures.</div>'));
+
+  pb.querySelectorAll('input[data-k]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const v=parseFloat(inp.value); if(!isNaN(v)) CONFIG[inp.dataset.k]=v;
+      renderAll();
+      document.getElementById('live-range').textContent='~'+TOT.cons10+'–'+TOT.ceil10+' h/yr';
+      document.getElementById('live-runs').textContent='~'+TOT.runs50+'/mo';
+    });
+  });
+  document.getElementById('resetBtn').onclick=()=>{ Object.assign(CONFIG,DEFAULTS); renderAll(); buildPanel(); };
+  document.getElementById('copyLink').onclick=()=>{
+    const diff={}; Object.keys(DEFAULTS).forEach(k=>{ if(CONFIG[k]!==DEFAULTS[k]) diff[k]=CONFIG[k]; });
+    const qs=new URLSearchParams(diff).toString();
+    const url=location.origin+location.pathname+(qs?'?'+qs:'');
+    navigator.clipboard?.writeText(url).then(()=>{ const b=document.getElementById('copyLink'); b.textContent='Copied ✓'; setTimeout(()=>b.textContent='Copy shareable link',1500); });
+  };
+}
+const panel=document.getElementById('panel');
+document.getElementById('openPanel').onclick=()=>{ buildPanel(); panel.classList.toggle('open'); };
+
+/* ====================== NAV ====================== */
+function slidesNow(){ return Array.from(document.querySelectorAll('.deck .slide')); }
+let idx=0;
+function go(n){ const s=slidesNow(); idx=Math.max(0,Math.min(s.length-1,n)); s[idx].scrollIntoView({behavior:'smooth'}); }
+window.addEventListener('keydown',e=>{
+  if(document.getElementById('gate')) return; // questionnaire is open — block deck navigation
+  if(e.key==='Escape'){ closeModal(); panel.classList.remove('open'); return; }
+  if(overlay.classList.contains('open')) return;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); go(idx+1); }
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); go(idx-1); }
+  else if(e.key==='Home'){ e.preventDefault(); go(0); }
+  else if(e.key==='End'){ e.preventDefault(); go(slidesNow().length-1); }
+});
+const deck=document.getElementById('deck'), counter=document.getElementById('counter'), prog=document.getElementById('prog');
+deck.addEventListener('scroll',()=>{
+  const s=slidesNow(), total=s.length; let cur=0,best=1e9;
+  s.forEach((elm,i)=>{ const d=Math.abs(elm.getBoundingClientRect().top); if(d<best){best=d;cur=i;} });
+  idx=cur; counter.textContent=(cur+1)+' / '+total; prog.style.width=(cur/(total-1)*100)+'%';
+},{passive:true});
+
+/* ====================== GATE (answer the questions, then view) ====================== */
+function buildGate(){
+  // bypass with ?present=1 (use this for your own investor walk-throughs)
+  if(new URLSearchParams(location.search).get('present')==='1') return;
+  let saved=null; try{ saved=JSON.parse(localStorage.getItem('wbAnswers')||'null'); }catch(e){}
+  let html='<div class="gate-inner">'+
+    '<div class="glogo">Welbewust Psycholoog · automation roadmap</div>'+
+    '<h2>First, help us make this accurate</h2>'+
+    '<p class="gintro">The figures in this presentation are <b>predictive estimates</b>. Enter your clinic’s real numbers below and the whole deck recalculates to your situation. Your best estimate is fine — leave anything you don’t know blank and we’ll keep the estimate. Fields marked <span style="color:var(--clay-deep)">*</span> are needed to continue. Takes about two minutes.</p>'+
+    '<div class="gcard">';
+  FIELDS.forEach(sec=>{
+    html+='<div class="gsec">'+sec.grp+'</div><div class="ggrid">';
+    sec.items.forEach(f=>{
+      const req=GATE_REQUIRED.includes(f.k);
+      const val=(saved&&saved[f.k]!=null)?(' value="'+saved[f.k]+'"'):'';
+      html+='<div class="gfield" data-fk="'+f.k+'"><label>'+f.label+(req?' <span class="req">*</span>':'')+'</label>'+
+        '<input type="number" min="0" step="any" data-gk="'+f.k+'" placeholder="≈ '+DEFAULTS[f.k]+' (estimate)"'+val+'></div>';
+    });
+    html+='</div>';
+  });
+  html+='<div class="gsec">A bit of context (optional)</div>';
+  GATE_TEXT.forEach(f=>{
+    const sv=(saved&&saved[f.k]!=null)?saved[f.k]:'';
+    html+='<div class="gfield" style="margin-top:6px"><label>'+f.label+'</label>'+
+      (f.area?('<textarea rows="2" data-gk="'+f.k+'">'+sv+'</textarea>'):('<input type="text" data-gk="'+f.k+'" value="'+sv+'">'))+'</div>';
+  });
+  html+='</div>'+
+    '<div class="gerr" id="gerr">Please fill the fields marked with * — your best estimate is fine.</div>'+
+    '<div class="gactions"><button class="gbtn" id="gsubmit">Submit &amp; view the presentation →</button>'+
+    '<span class="gnote">Private — your numbers stay in your browser'+(FORM_ENDPOINT?' and are sent only to the clinic team.':'.')+'</span></div>'+
+    '</div>';
+  const g=el('div','gate'); g.id='gate'; g.innerHTML=html;
+  document.body.appendChild(g);
+  document.getElementById('gsubmit').onclick=submitGate;
+}
+function submitGate(){
+  const gate=document.getElementById('gate');
+  let ok=true, firstBad=null;
+  gate.querySelectorAll('.gfield[data-fk]').forEach(fd=>{
+    const k=fd.dataset.fk, inp=fd.querySelector('input[data-gk]');
+    if(GATE_REQUIRED.includes(k)){
+      const v=parseFloat(inp.value);
+      if(inp.value.trim()===''||isNaN(v)){ fd.classList.add('invalid'); ok=false; if(!firstBad)firstBad=fd; }
+      else fd.classList.remove('invalid');
+    }
+  });
+  if(!ok){ document.getElementById('gerr').classList.add('show'); if(firstBad) firstBad.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  const answers={};
+  gate.querySelectorAll('[data-gk]').forEach(inp=>{
+    const k=inp.dataset.gk, raw=(inp.value||'').trim();
+    if(raw==='') return;
+    if(k.charAt(0)==='_'){ answers[k]=raw; }
+    else { const v=parseFloat(raw); if(!isNaN(v)){ CONFIG[k]=v; answers[k]=v; } }
+  });
+  answers._submittedAt=new Date().toISOString();
+  try{ localStorage.setItem('wbAnswers', JSON.stringify(answers)); }catch(e){}
+  if(FORM_ENDPOINT){ try{ fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(answers)}); }catch(e){} }
+  renderAll();
+  gate.remove();
+  go(0);
+}
+
+/* ====================== INIT ====================== */
+renderRoadmap();
+renderGroupSlides();
+renderAll();
+document.getElementById('datestamp').textContent = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+buildGate();
+setTimeout(()=>{ counter.textContent='1 / '+slidesNow().length; },60);
+</script>
+</body>
+</html>
